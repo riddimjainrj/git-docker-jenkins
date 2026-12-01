@@ -40,5 +40,27 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        set -eu
+
+                        IMAGE="git-docker-jenkins-app:${BUILD_NUMBER}"
+                        HUB_IMAGE="${DOCKERHUB_USER}/git-docker-jenkins-app:${BUILD_NUMBER}"
+
+                        printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+                        docker tag "$IMAGE" "$HUB_IMAGE"
+                        docker push "$HUB_IMAGE"
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 }
