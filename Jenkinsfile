@@ -53,10 +53,16 @@ pipeline {
 
                         IMAGE="git-docker-jenkins-app:${BUILD_NUMBER}"
                         HUB_IMAGE="${DOCKERHUB_USER}/git-docker-jenkins-app:${BUILD_NUMBER}"
+                        LATEST_IMAGE="${DOCKERHUB_USER}/git-docker-jenkins-app:latest"
 
                         printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+
                         docker tag "$IMAGE" "$HUB_IMAGE"
+                        docker tag "$IMAGE" "$LATEST_IMAGE"
+
                         docker push "$HUB_IMAGE"
+                        docker push "$LATEST_IMAGE"
+
                         docker logout
                     '''
                 }
